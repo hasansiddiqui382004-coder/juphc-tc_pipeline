@@ -1,0 +1,38 @@
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: tax-calculator-pipeline
+spec:
+  workspaces:
+    - name: shared-workspace
+  tasks:
+    - name: fetch-code
+      taskRef:
+        name: git-clone
+      workspaces:
+        - name: output
+          workspace: shared-workspace
+    - name: npm-install-task
+      taskRef:
+        name: npm-install
+      runAfter:
+        - fetch-code
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+    - name: run-tests-task
+      taskRef:
+        name: run-jasmine-tests
+      runAfter:
+        - npm-install-task
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+    - name: build-task
+      taskRef:
+        name: build-image
+      runAfter:
+        - run-tests-task
+      workspaces:
+        - name: source
+          workspace: shared-workspace
